@@ -16,7 +16,10 @@ document.addEventListener("keydown",e=>{
 });
 function showCase(id){
   const dialog = document.getElementById(id);
-  if(dialog?.tagName==="DIALOG" && !dialog.open) dialog.showModal();
+  if(dialog?.tagName==="DIALOG" && !dialog.open) {
+    dialog.showModal();
+    dialog.scrollTop=0;
+  }
 }
 document.querySelectorAll("[data-open]").forEach(button=>{
   button.onclick=e=>{
@@ -34,7 +37,10 @@ document.querySelectorAll("dialog").forEach(dialog=>{
 const phrase=$("#phrase"), call=$("#call");
 function interpret(){
   const result=resolveDate(phrase.value,call.value);
-  $("#parsed").value=/^\d/.test(result)?"Payment date · "+result:result;
+  const determined=/^\d/.test(result);
+  $("#decision").textContent=determined?"Record":"Clarify";
+  $("#voice").classList.toggle("uncertain",!determined);
+  $("#parsed").value=determined?"Payment date · "+result:result;
 }
 call.oninput=phrase.oninput=interpret;
 document.querySelectorAll("#voice .choices button").forEach(button=>{
@@ -44,7 +50,11 @@ interpret();
 const due=$("#due"), asof=$("#asof");
 function classify(){
   const result=overdue(due.value,asof.value);
-  $("#bucket").value=result ? result.days+" days overdue · Group: "+result.group : "Enter both dates";
+  const levels=["Current","1–30 days","31–60 days","61–90 days","Over 90 days"];
+  document.querySelectorAll(".buckets span").forEach((item,i)=>{
+    item.classList.toggle("selected",levels[i]===result?.group);
+  });
+  $("#bucket").value=result ? result.days+(result.days===1?" day":" days")+" overdue · "+result.group : "Enter both dates";
 }
 due.oninput=asof.oninput=classify;
 document.querySelectorAll("[data-day]").forEach(button=>{
@@ -147,7 +157,90 @@ reduce.onchange=()=>{stopped=reduce.matches;setMotion()};
 document.addEventListener("visibilitychange",setMotion);
 setMotion();
 
-// Netlify detects the static form at deploy time. Preserve the draft on errors.
+// Keep all section links usable by keyboard, including after a mobile menu closes.
+const navigation = [...document.querySelectorAll("#nav a")];
+const anchors = navigation.map(link => $(link.hash));
+const mast = $(".mast");
+let activeIndex = -2;
+let scheduled = false;
+function updateNavigation() {
+  scheduled = false;
+  let active = -1;
+  const threshold = mast.offsetHeight + Math.min(140, innerHeight * .18);
+  anchors.forEach((section,i) => {
+    if (section.getBoundingClientRect().top <= threshold) active = i;
+  });
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = anchors.length - 1;
+  if (activeIndex !== active) {
+    activeIndex = active;
+    navigation.forEach((link,i) => {
+      if (i === active) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  mast.classList.toggle("scrolled",scrollY > 12);
+}
+function scheduleNavigation() {
+  if (!scheduled) requestAnimationFrame(updateNavigation);
+  scheduled = true;
+}
+window.addEventListener("scroll",scheduleNavigation,{passive:true});
+window.addEventListener("resize",scheduleNavigation);
+new ResizeObserver(scheduleNavigation).observe(document.body);
+updateNavigation();
+menu.addEventListener("click",()=>{
+  if(menu.getAttribute("aria-expanded")==="true") navigation[0].focus({preventScroll:true});
+});
+mast.addEventListener("focusout",e=>{
+  if(e.relatedTarget && !mast.contains(e.relatedTarget)) toggleMenu(false);
+});
+matchMedia("(max-width:730px)").addEventListener("change",()=>toggleMenu(false));
+
+const themeButton = $("#theme");
+function reflectTheme() {
+  const isLight = document.documentElement.dataset.theme === "light";
+  themeButton.title = isLight ? "Switch to dark mode" : "Switch to light mode";
+  themeButton.setAttribute("aria-label",themeButton.title);
+  $('meta[name="theme-color"]').content = isLight ? "#f8faff" : "#090d15";
+}
+reflectTheme();
+themeButton.onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+  try { localStorage.setItem("portfolio-theme",root.dataset.theme); } catch {}
+  reflectTheme();
+};
+
+const skillSwitches = [...document.querySelectorAll(".switches button")];
+skillSwitches.forEach(button=>{
+  button.onclick=()=>{
+    skillSwitches.forEach(item=>{
+      item.setAttribute("aria-pressed",String(item===button));
+      document.getElementById(item.getAttribute("aria-controls")).hidden = item!==button;
+    });
+  };
+});
+
+// Only animate content on entry. The document stays readable with JS disabled.
+if ("IntersectionObserver" in window) {
+  const reveal = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if(!entry.isIntersecting) continue;
+      reveal.unobserve(entry.target);
+      if(!reduce.matches) entry.target.animate(
+        [{opacity:.55,transform:"translateY(12px)"},{opacity:1,transform:"none"}],
+        {duration:410,easing:"cubic-bezier(.22,.61,.36,1)"}
+      );
+    }
+  },{rootMargin:"0px 0px -20px"});
+  document.querySelectorAll(".projects article,.timeline,.skills,.facts,.connect,#contact-form").forEach(el=>reveal.observe(el));
+  new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting) drift.pause();
+    else setMotion();
+  }).observe(canvas);
+}
+
+// Netlify detects the form at deploy time. Preserve drafts on errors.
 const contactForm = $("#contact-form");
 const delivery = $("#delivery");
 const send = contactForm.querySelector('button[type="submit"]');
@@ -163,7 +256,7 @@ function validateText(field) {
 contactForm.addEventListener("input", event => {
   if ([sender, message].includes(event.target)) validateText(event.target);
   updateMessageLength();
-  if (!send.disabled) delivery.textContent = "";
+  if (!send.disabled) delivery.hidden = true;
 });
 updateMessageLength();
 contactForm.addEventListener("submit", async event => {
@@ -176,7 +269,7 @@ contactForm.addEventListener("submit", async event => {
   const timer = setTimeout(() => controller.abort(), 18000);
   send.disabled = true;
   send.querySelector("span").textContent = "Sending…";
-  delivery.textContent = "";
+  delivery.hidden = true;
   try {
     const response = await fetch("/", {
       method: "POST",
@@ -189,10 +282,12 @@ contactForm.addEventListener("submit", async event => {
       updateMessageLength();
     }
     delivery.dataset.state = "success";
-    delivery.textContent = "Message sent. Thanks for getting in touch!";
+    delivery.hidden = false;
+    delivery.querySelector("span").textContent = "Message sent. Thanks for getting in touch!";
   } catch {
     delivery.dataset.state = "error";
-    delivery.textContent = "I couldn’t confirm delivery. Please retry or email me directly. Your draft is still here.";
+    delivery.hidden = false;
+    delivery.querySelector("span").textContent = "I couldn’t confirm delivery. Please retry or email me directly. Your draft is still here.";
   } finally {
     clearTimeout(timer);
     send.disabled = false;

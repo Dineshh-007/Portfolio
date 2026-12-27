@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://dineshe-portfolio.netlify.app/dinesh.jpg">
 <meta property="og:url" content="https://dineshe-portfolio.netlify.app/">
 <link rel="icon" href="icon.svg">
+<script>try{if(localStorage.getItem("portfolio-theme")==="light")document.documentElement.dataset.theme="light"}catch{}</script>
 <link rel="stylesheet" href="style.css">
 <link rel="canonical" href="https://dineshe-portfolio.netlify.app/">
 <meta name="theme-color" content="#090d16">
@@ -36,8 +37,14 @@
 <header class="wrap">
 <a href="#top" class="brand"><img src="dinesh.jpg" width="39" height="39" alt="">Dinesh E</a>
 <nav aria-label="Main" id="nav"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<div class="tools">
+<button id="theme" aria-label="Switch to light mode" title="Switch to light mode">
+<svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M21 13A9 9 0 1 1 11 3 7 7 0 0 0 21 13Z"/></svg>
+</button>
 <a class="resume" href="Dinesh-E-Resume.pdf" download>Résumé <svg><use href="#file"/></svg></a>
 <button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+</div>
 </header></div>
 <main id="main">
 <section class="hero" aria-labelledby="name">
@@ -66,42 +73,56 @@
 <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" class="signal"><defs><linearGradient id="glow"><stop stop-color="#4a66ff"/><stop offset=".5" stop-color="#b5faff"/><stop offset="1" stop-color="#7c56ff"/></linearGradient></defs><g id="sound"></g></svg>
 <div class="caption">“I can pay on <strong>Friday</strong>”</div></div>
 <div class="meta">AI/ML internship</div>
-<h3><button data-open="voice">Customer Voice AI <svg><use href="#arrow"/></svg></button></h3>
+<h3><button aria-haspopup="dialog" data-open="voice">Customer Voice AI <svg><use href="#arrow"/></svg></button></h3>
 <p>I connected speech services and built checks for the names, dates and amounts extracted from calls.</p>
 <div class="tags"><span>Python</span><span>Entity extraction</span><span>Speech APIs</span></div><div class="read">Explore case study <svg><use href="#arrow"/></svg></div></article>
 <article><div class="cover cms" aria-hidden="true"><div class="label">Full stack &nbsp; / &nbsp; Sample dashboard</div>
 <div class="panel"><aside><strong>◩</strong><em></em><em></em><em></em><em></em></aside><div class="dash"><div class="dashhead">Collections <b>•••</b></div><div class="metrics"><div>Open cases<strong>128</strong></div><div>In review<strong>32</strong></div><div>Resolved<strong>96</strong></div></div><div class="chart">Days past due<div class="bars"></div></div></div></div></div>
 <div class="meta">Full-stack team project</div>
-<h3><button data-open="cms">Collections Management System <svg><use href="#arrow"/></svg></button></h3>
+<h3><button aria-haspopup="dialog" data-open="cms">Collections Management System <svg><use href="#arrow"/></svg></button></h3>
 <p>I built backend, database and UI features for customer search, role-based access and overdue accounts.</p>
 <div class="tags"><span>Next.js</span><span>TypeScript</span><span>SQLite</span></div><div class="read">Explore case study <svg><use href="#arrow"/></svg></div></article>
 </div>
 <dialog id="voice" aria-labelledby="voiceTitle">
 <button class="close" aria-label="Close"><svg><use href="#add"/></svg></button>
+<div class="case-grid"><div class="story">
 <div class="meta">AI/ML internship</div><h2 id="voiceTitle">Customer Voice AI</h2>
-<p>A caller might say “Friday” or “the day after tomorrow.” A downstream service needs a date it can store, or a reason to ask again.</p>
-<h3>My contribution</h3><p>I integrated speech services, worked on intent and entity extraction, and wrote checks to normalize extracted values before sending them to backend APIs.</p>
-<div class="example"><div class="meta">Interactive example · Date extraction</div>
+<p>A caller says “Friday”. Which date should the system record? The answer depends on when the call happened and whether the caller made a clear commitment.</p>
+<h3>My contribution</h3><p>I connected speech recognition and text-to-speech services. I also worked on extracting intent and checking dates and amounts before sending them to backend APIs.</p>
+<h3>Handling uncertainty</h3><p>“Maybe Friday” mentions a date, but the caller hasn’t committed. The demo asks for clarification when it can’t resolve a single, explicit date.</p>
+<div class="tags"><span>Python</span><span>Speech APIs</span><span>Validation</span></div>
+</div><div class="lab">
+<div class="example"><div class="meta">Interactive example</div>
+<h3>From speech to a date</h3>
+<div class="flow" aria-hidden="true"><span>Transcript</span><b>→</b><span>Check</span><b>→</b><span id="decision">Record</span></div>
 <label for="call">Call date</label><input type="date" id="call" value="2026-12-07" min="1900-01-01" max="2099-12-31">
 <label for="phrase">Caller’s words</label>
 <input id="phrase" value="I can pay on Friday." maxlength="120" autocomplete="off">
-<div class="choices"><button>Tomorrow</button><button>Friday</button><button>Maybe soon</button></div>
+<div class="choices"><button>Tomorrow</button><button>Friday</button><button>Maybe Friday</button></div>
 <output id="parsed" for="phrase call" aria-live="polite"></output></div>
-<p class="note">Try a weekday, “tomorrow” or “the day after tomorrow”. A weekday means its next occurrence. This small rule-based example runs in your browser and sends no data.</p>
+<p class="note">This browser demo uses simple date rules. A weekday means its next occurrence. Try “the day after tomorrow” or “Maybe Friday”.</p>
 <div class="sources"><a href="https://github.com/Dineshh-007/Portfolio/blob/main/site/examples.js">Demo source ↗</a><a href="https://github.com/Dineshh-007/Portfolio/blob/main/tests/examples.test.cjs">Test cases ↗</a></div>
+</div></div>
 </dialog>
 <dialog id="cms" aria-labelledby="cmsTitle">
 <button class="close" aria-label="Close"><svg><use href="#add"/></svg></button>
+<div class="case-grid"><div class="story">
 <div class="meta">Software engineering · Five-person team</div><h2 id="cmsTitle">Collections Management System</h2>
 <p>When two screens calculate overdue status separately, an account can land in different queues depending on who opens it.</p>
-<h3>My contribution</h3><p>I worked across the Next.js interface, backend and SQLite database. I connected customer search to account details, centralized the days-past-due calculation and added access checks to navigation and individual pages. Our team tested workflows using simulated transactions.</p>
-<div class="example"><div class="meta">Interactive example · Overdue accounts</div>
+<h3>My contribution</h3><p>I built parts of the Next.js interface, backend and SQLite database. I linked search results to account details and added role checks to navigation and page access.</p>
+<h3>One calculation for both views</h3><p>I centralized the days-past-due rule so the account view and the work queue agree at boundaries. Our team tested the workflows with simulated transactions.</p>
+<div class="tags"><span>Next.js</span><span>TypeScript</span><span>SQLite</span></div>
+</div><div class="lab">
+<div class="example"><div class="meta">Interactive example</div>
+<h3>When does the group change?</h3>
 <div class="dates"><div><label for="due">Due date</label><input type="date" id="due" value="2026-11-01"></div>
 <div><label for="asof">Review date</label><input type="date" id="asof" value="2026-12-01"></div></div>
 <div class="choices"><button data-day="30">30 days</button><button data-day="31">31 days</button><button data-day="91">91 days</button></div>
+<div class="buckets" aria-hidden="true"><span>Current</span><span>1–30</span><span>31–60</span><span>61–90</span><span>90+</span></div>
 <output id="bucket" for="due asof" aria-live="polite"></output></div>
-<p class="note">Compare day 30 with day 31. Both the account view and the queue use the same calculation. The example uses fictional dates and grouping rules.</p>
+<p class="note">Compare days 30 and 31. The demo counts calendar days from the due date and uses fictional account groups.</p>
 <div class="sources"><a href="https://github.com/Dineshh-007/Portfolio/blob/main/site/examples.js">Demo source ↗</a><a href="https://github.com/Dineshh-007/Portfolio/blob/main/tests/examples.test.cjs">Test cases ↗</a></div>
+</div></div>
 </dialog>
 <h3 class="more">More projects</h3>
 <details><summary>MIWO <small>Desktop voice assistant</small><svg><use href="#add"/></svg></summary><p>I adapted an open-source voice assistant to handle spoken commands. I connected Google Calendar for scheduling and added desktop actions for opening apps and editing files.</p><div class="tags"><span>TypeScript</span><span>React</span><span>WebSockets</span></div></details>
@@ -112,20 +133,50 @@
 </section>
 <section id="experience" class="section">
 <h2>Experience</h2>
+<div class="career">
 <div class="timeline">
 <div class="time">Aug 2026 – Present</div>
 <div><h3>AI/ML Intern</h3>
-<p>I work on customer calls from speech input to spoken replies. My part includes connecting speech services, extracting intent and checking whether dates and amounts are usable by the next service.</p>
-<a class="subtle" href="#voice" data-open="voice">Try the date demo ↗</a></div></div>
+<p>I connect speech services and validate the information extracted from customer calls. A key challenge is distinguishing an explicit payment date from a tentative suggestion.</p>
+<a class="subtle" href="#voice" data-open="voice">Explore Voice AI ↗</a></div></div>
 <div class="timeline">
 <div class="time">Dec 2026</div>
-<div><h3>Software Engineering Project</h3>
+<div><h3>Collections Management System</h3>
 <p>On a five-person team, I worked across the backend, database and interface of a collections prototype. I connected customer search to account details and helped make access checks consistent across pages.</p>
-<a class="subtle" href="#cms" data-open="cms">Try the collections demo ↗</a></div></div>
+<a class="subtle" href="#cms" data-open="cms">Explore collections ↗</a></div></div>
+</div>
 </section>
 <section id="about" class="section about">
 <div><img class="portrait" width="92" height="92" src="dinesh.jpg" alt="Dinesh E"><h2>About me</h2><p>I’m based in Vellore, India, studying software engineering at VIT. I like problems where the right response might be a question. If a caller says “maybe next week,” what should the system record, and when should it ask again?</p><a class="subtle" href="Dinesh-E-Resume.pdf">View résumé <svg><use href="#arrow"/></svg></a></div>
-<div class="facts"><div><b>VIT Vellore</b><p>Integrated M.Tech in Software Engineering<br>2024–2029 &nbsp; · &nbsp; CGPA 9.27/10</p></div><div><b>AI &amp; machine learning</b><p>Python, scikit-learn, model evaluation, RAG, speech processing</p></div><div><b>Software engineering</b><p>React, Next.js, Node.js, REST APIs, PostgreSQL, Docker</p></div><div><b>Machine Learning Specialization</b><p>DeepLearning.AI and Stanford Online · Coursera</p></div></div>
+<div class="facts">
+  <div><b>VIT Vellore</b><p>Integrated M.Tech in Software Engineering<br>2024–2029 &nbsp; · &nbsp; CGPA 9.27/10</p></div>
+  <div><b>Machine Learning Specialization</b><p>DeepLearning.AI and Stanford Online · Coursera</p></div>
+</div>
+<div class="skills">
+  <div class="skill-head">
+    <h3>Technical skills</h3>
+    <div class="switches" role="group" aria-label="Skill categories">
+      <button aria-pressed="true" aria-controls="ml">AI/ML</button>
+      <button aria-pressed="false" aria-controls="web">Full stack</button>
+      <button aria-pressed="false" aria-controls="infra">Data &amp; tools</button>
+    </div>
+  </div>
+  <div class="skill-body" id="ml">
+    <div class="tags"><span>Python</span><span>scikit-learn</span><span>Model evaluation</span><span>Speech processing</span><span>RAG</span></div>
+    <p>In Customer Voice AI, I used speech APIs and validation rules to turn spoken answers into structured fields.</p>
+    <button class="subtle" data-open="voice">See the voice workflow <svg><use href="#arrow"/></svg></button>
+  </div>
+  <div class="skill-body" id="web" hidden>
+    <div class="tags"><span>TypeScript</span><span>React</span><span>Next.js</span><span>Node.js</span><span>Express</span><span>REST APIs</span></div>
+    <p>In the collections portal, I connected customer search and account screens to the backend and added role-based access checks.</p>
+    <button class="subtle" data-open="cms">See the collections workflow <svg><use href="#arrow"/></svg></button>
+  </div>
+  <div class="skill-body" id="infra" hidden>
+    <div class="tags"><span>SQL</span><span>SQLite</span><span>PostgreSQL</span><span>Docker</span><span>Git</span><span>GitHub</span></div>
+    <p>I worked with SQLite on the collections prototype. For this portfolio, I wrote automated tests for date calculations and account grouping.</p>
+    <a class="subtle" href="https://github.com/Dineshh-007/Portfolio/blob/main/tests/examples.test.cjs">Read the demo tests <svg><use href="#arrow"/></svg></a>
+  </div>
+</div>
 </section>
 <section id="contact" class="section" aria-labelledby="contact-title">
 <div class="connect">
@@ -165,7 +216,10 @@
   <div class="send-row"><span id="count">0 / 3000</span>
     <button type="submit"><span>Send message</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 3-7 18-4-7-7-4 18-7ZM10 14 21 3"/></svg></button>
   </div>
-  <div id="delivery" role="status" aria-live="polite"></div>
+  <div id="delivery" role="status" aria-live="polite" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
+    <span></span>
+  </div>
 </form>
 </section>
 </div></main>
