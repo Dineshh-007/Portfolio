@@ -1,4 +1,4 @@
-# Dinesh E. — AI/ML & Software Engineering
+# Dinesh E — AI/ML & Software Engineering
 
 [Live portfolio](https://dineshe-portfolio.netlify.app/) · [Résumé](site/Dinesh-E-Resume.pdf)
 
@@ -29,3 +29,7 @@ The two case studies use independent JavaScript examples. The date parser handle
 - [Boundary and calendar tests](tests/examples.test.cjs)
 
 Run `node --test tests/examples.test.cjs` with Node.js 20 or newer. The suite covers the portfolio examples only.
+
+## Contact form
+
+Form detection must be enabled on the Netlify project before deploying. The form posts to Netlify Forms and includes a honeypot. View messages under Forms → portfolio-contact. The local preview can validate inputs but requires a Netlify deployment to deliver a message.

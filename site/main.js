@@ -59,7 +59,7 @@ document.querySelectorAll("[data-day]").forEach(button=>{
 classify();
 $("#copy").onclick = async () => {
   try {
-    await navigator.clipboard.writeText($(".links a").textContent);
+    await navigator.clipboard.writeText($(".links a span").textContent);
     $("#copied").textContent = "Copied";
   } catch { $("#copied").textContent = "Select the email to copy it."; }
   setTimeout(() => $("#copied").textContent = "", 2400);
@@ -146,3 +146,56 @@ motion.onclick=()=>{stopped=!stopped;setMotion()};
 reduce.onchange=()=>{stopped=reduce.matches;setMotion()};
 document.addEventListener("visibilitychange",setMotion);
 setMotion();
+
+// Netlify detects the static form at deploy time. Preserve the draft on errors.
+const contactForm = $("#contact-form");
+const delivery = $("#delivery");
+const send = contactForm.querySelector('button[type="submit"]');
+const message = contactForm.elements.namedItem("message");
+const sender = contactForm.elements.namedItem("name");
+const counter = $("#count");
+function updateMessageLength() {
+  counter.textContent = message.value.length + " / " + message.maxLength;
+}
+function validateText(field) {
+  field.setCustomValidity(field.value && !field.value.trim() ? "Please enter some text" : "");
+}
+contactForm.addEventListener("input", event => {
+  if ([sender, message].includes(event.target)) validateText(event.target);
+  updateMessageLength();
+  if (!send.disabled) delivery.textContent = "";
+});
+updateMessageLength();
+contactForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (send.disabled) return;
+  [sender, message].forEach(validateText);
+  if (!contactForm.reportValidity()) return;
+  const body = new URLSearchParams(new FormData(contactForm));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 18000);
+  send.disabled = true;
+  send.querySelector("span").textContent = "Sending…";
+  delivery.textContent = "";
+  try {
+    const response = await fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body, signal: controller.signal
+    });
+    if (!response.ok) throw new Error("Submission failed");
+    if (body.toString() === new URLSearchParams(new FormData(contactForm)).toString()) {
+      contactForm.reset();
+      updateMessageLength();
+    }
+    delivery.dataset.state = "success";
+    delivery.textContent = "Message sent. Thanks for getting in touch!";
+  } catch {
+    delivery.dataset.state = "error";
+    delivery.textContent = "I couldn’t confirm delivery. Please retry or email me directly. Your draft is still here.";
+  } finally {
+    clearTimeout(timer);
+    send.disabled = false;
+    send.querySelector("span").textContent = "Send message";
+  }
+});

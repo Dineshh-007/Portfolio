@@ -198,3 +198,63 @@ dialog{padding:24px 18px}.example{padding:13px}dialog h2{font-size:26px}.close{t
 .sectionTitle .subtle{font-size:12px}.sectionTitle h2{font-size:26px}.sectionTitle .subtle svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+/* Contact */
+#contact{display:grid;grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);align-items:center;gap:clamp(32px,6vw,96px);background:radial-gradient(ellipse at 20% 70%,#12285254,transparent 52%)}
+.connect{min-width:0}
+#contact h2{margin:18px 0 0;letter-spacing:-.055em}
+#contact .connect p{max-width:390px;margin:18px 0 28px;font-size:18px;line-height:1.55}
+.links{position:relative;gap:12px}
+.links a,.networks,.networks a{display:flex;align-items:center}
+.links a{gap:10px;font-size:clamp(16px,1.5vw,21px);letter-spacing:-.025em}
+.links a svg{flex:none}
+#copy{width:32px;height:32px;border-radius:8px;font-size:14px}
+#copied{position:absolute;top:100%;left:0;font-size:12px;color:#79e0bc}
+.networks{gap:23px;margin-top:32px}
+.networks a{gap:8px;color:#d8e3f4;font-size:15px}
+.networks a:hover{color:var(--blue)}
+.networks a svg:last-child{width:13px;height:13px;color:#96b6e4}
+.connect svg.route{display:block;width:min(100%,420px);height:auto;margin-top:25px;stroke:none;pointer-events:none;filter:drop-shadow(0 0 11px #589fff66)}
+#contact-form{min-width:0;padding:clamp(22px,2.5vw,36px);background:linear-gradient(145deg,#131f33,#0d1421 70%);border-radius:20px;border:1px solid #2d3c56;box-shadow:0 15px 54px #0002,inset 0 1px #ffffff08;display:grid;gap:19px}
+#contact-form h3{font-size:24px;font-weight:550;letter-spacing:-.035em;margin:0 0 3px}
+.sender{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#contact-form label{font-size:14px;letter-spacing:-.008em;color:#e0e8f4;font-weight:500;min-width:0}
+#contact-form :is(input,select,textarea){display:block;min-width:0;width:100%;font:400 16px/1.45 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;border:1px solid #374760;background:#090f1ae6;color:#eef5ff;border-radius:9px;margin:7px 0 0;padding:12px 13px;color-scheme:dark;transition:border-color .18s,box-shadow .18s}
+#contact-form input[type=hidden],#contact-form [hidden]{display:none}
+#contact-form :is(input,select,textarea):focus{outline:none;box-shadow:0 0 0 3px #80b6ff26;border-color:#8abaff}
+#contact-form select{cursor:pointer}
+#contact-form textarea{resize:vertical;min-height:120px;max-height:420px}
+#contact-form :is(input,textarea)::placeholder,#contact-form select:has(option[value=""]:checked),.optional,#count{color:#99abc3}
+.optional,#count{font-size:13px;font-weight:400}
+.send-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.send-row button{display:inline-flex;align-items:center;justify-content:center;gap:13px;min-height:48px;border-radius:9px;color:#091421;background:#dfedff;padding:12px 21px;font-size:15px;font-weight:550}
+.send-row button:hover{background:#afd2ff;transform:translateY(-1px)}
+.send-row button:disabled{opacity:.65;cursor:wait}
+#delivery:empty{display:none}
+#delivery{font-size:15px;border-radius:9px;padding:12px 14px;background:#0d2b26;color:#91efd1}
+#delivery[data-state=error]{background:#331e25;color:#ffbdbd}
+@media(max-width:1000px){
+ #contact{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:25px}
+ .sender{grid-template-columns:1fr}
+ #contact .connect p{font-size:16px}
+}
+@media(max-width:790px){
+ #contact{grid-template-columns:1fr;gap:32px;padding:50px 0}
+ .connect svg.route{display:none}
+ .sender{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #contact .connect p{max-width:480px;margin:14px 0 22px}
+ #contact h2{margin-top:14px}
+ .networks{margin-top:24px}
+}
+@media(max-width:540px){
+ .sender{grid-template-columns:1fr}
+ #contact-form{padding:19px;gap:16px;border-radius:15px}
+ .send-row button{padding:12px 15px;font-size:14px;gap:9px}
+ .links{gap:8px}
+ .links a{font-size:16px;gap:8px}
+}
+@media(max-width:355px){
+ .links a svg{display:none}
+ .send-row{flex-wrap:wrap}
+ .send-row button{width:100%}
+}
