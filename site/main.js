@@ -1,23 +1,62 @@
 "use strict";
-const $ = s => document.querySelector(s);
-document.querySelectorAll("[data-open]").forEach(button => {
-  button.onclick = () => document.getElementById(button.dataset.open).showModal();
+const $ = selector => document.querySelector(selector);
+
+const menu = $("#menu");
+function toggleMenu(open) {
+  menu.setAttribute("aria-expanded",String(open));
+  $("#nav").classList.toggle("visible",open);
+}
+menu.onclick=()=>toggleMenu(menu.getAttribute("aria-expanded")!=="true");
+document.addEventListener("click",e=>{if(!menu.contains(e.target)) toggleMenu(false)});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && menu.getAttribute("aria-expanded")==="true"){
+    toggleMenu(false);
+    menu.focus();
+  }
 });
-document.querySelectorAll("dialog").forEach(dialog => {
-  dialog.querySelector(".close").onclick = () => dialog.close();
-  dialog.onclick = e => {
-    const r = dialog.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+function showCase(id){
+  const dialog = document.getElementById(id);
+  if(dialog?.tagName==="DIALOG" && !dialog.open) dialog.showModal();
+}
+document.querySelectorAll("[data-open]").forEach(button=>{
+  button.onclick=e=>{
+    e.preventDefault();
+    showCase(button.dataset.open);
   };
 });
-$("#phrase").onchange = e => {
-  $("#parsed").value = ["Payment date · 11 Dec 2026","Payment date · 9 Dec 2026","No date · Ask for clarification"][e.target.selectedIndex];
-};
-$("#days").oninput = e => {
-  const n = Number(e.target.value);
-  const group = !n ? "Current" : n <= 30 ? "1–30 day group" : n <= 60 ? "31–60 day group" : n <= 90 ? "61–90 day group" : "Over 90 days";
-  $("#bucket").value = n + (n === 1 ? " day · " : " days · ") + group;
-};
+document.querySelectorAll("dialog").forEach(dialog=>{
+  dialog.querySelector(".close").onclick=()=>dialog.close();
+  dialog.onclick=e=>{
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close();
+  };
+});
+const phrase=$("#phrase"), call=$("#call");
+function interpret(){
+  const result=resolveDate(phrase.value,call.value);
+  $("#parsed").value=/^\d/.test(result)?"Payment date · "+result:result;
+}
+call.oninput=phrase.oninput=interpret;
+document.querySelectorAll("#voice .choices button").forEach(button=>{
+  button.onclick=()=>{phrase.value=button.textContent;interpret()};
+});
+interpret();
+const due=$("#due"), asof=$("#asof");
+function classify(){
+  const result=overdue(due.value,asof.value);
+  $("#bucket").value=result ? result.days+" days overdue · Group: "+result.group : "Enter both dates";
+}
+due.oninput=asof.oninput=classify;
+document.querySelectorAll("[data-day]").forEach(button=>{
+  button.onclick=()=>{
+    const start=calendarDay(due.value) || calendarDay("2026-11-01");
+    due.value=start.toISOString().slice(0,10);
+    start.setUTCDate(start.getUTCDate()+Number(button.dataset.day));
+    asof.value=start.toISOString().slice(0,10);
+    classify();
+  };
+});
+classify();
 $("#copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($(".links a").textContent);
@@ -33,73 +72,77 @@ $("#copy").onclick = async () => {
 const {sin,cos,PI,exp} = Math;
 for(let i=0;i<135;i++){
   const x = i/134, bump = (a,b) => exp(-((x-a)**2)/b);
-  const height = 2+(.38+.62*cos(i*1.31)**2)*(22*bump(.17,.002)+86*bump(.33,.0023)+53*bump(.445,.0009)+108*bump(.57,.0017)+66*bump(.68,.002)+26*bump(.8,.002));
+  const height = 2+(.38+.62*cos(i*1.31)**2)*(22*bump(.17,.002)+86*bump(.33,.0023)+53*bump(.445,.0009)+88*bump(.57,.0017)+66*bump(.68,.002)+26*bump(.8,.002));
   const line=document.createElementNS("http://www.w3.org/2000/svg","rect");
   Object.entries({x:4+i*4.4,y:144-height,width:2.7,height:2*height,rx:1.35,fill:"url(#glow)"}).forEach(([k,v])=>line.setAttribute(k,v));
   $("#sound").append(line);
 }
 
-// A trefoil swept with rings of points. Rotate and project onto the canvas.
-const canvas=$("#knot"), ctx=canvas.getContext("2d"), motion=$("#motion");
-const rings=372, count=76, points=new Float32Array(rings*count*3);
-const center=t=>[sin(t)+2*sin(2*t), cos(t)-2*cos(2*t), -sin(3*t)*1.25];
-const unit=v=>{const len=Math.hypot(...v);return v.map(x=>x/len)};
-const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
-let k=0;
-for(let i=0;i<rings;i++){
-  const t=i*2*PI/rings, c=center(t), tangent=unit(center(t+.001).map((x,j)=>x-c[j]));
-  const n=unit(cross(tangent,[0,0,1])), b=cross(tangent,n);
-  for(let j=0;j<count;j++){
-    const angle=j*2*PI/count+t*2;
-    for(let q=0;q<3;q++) points[k++]=c[q]+.71*(n[q]*cos(angle)+b[q]*sin(angle));
+// Draw the terrain just once per size, then animate its layer on the compositor.
+const canvas=$("#terrain"), ctx=canvas.getContext("2d");
+function draw(){
+  const w=canvas.clientWidth, h=canvas.clientHeight, scale=Math.min(devicePixelRatio,2);
+  if(!w||!h)return;
+  canvas.width=w*scale;canvas.height=h*scale;
+  ctx.scale(scale,scale);
+  let seed=217;
+  const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647};
+  const gauss=x=>exp(-x*x);
+  const small=matchMedia("(max-width:730px)").matches;
+  const sweep=ctx.createLinearGradient(0,0,w,0);
+  [[0,"#3150b2"],[.31,"#336be5"],[.52,"#607cff"],[.7,"#8ad8ff"],[.82,"#4e9aff"],[1,"#4f5eee"]].forEach(([stop,color])=>sweep.addColorStop(stop,color));
+  // A sparse field of lights, with a distinct foreground and horizon.
+  ctx.fillStyle="#92caff";
+  for(let i=0;i<w*1.45;i++){
+    const x=rand(),y=rand(),r=rand()**4*1.6+.35;
+    ctx.globalAlpha=(.14+rand()*.67)*sin(y*PI);
+    ctx.beginPath();ctx.arc(w*x,h*y,r*.65,0,PI*2);ctx.fill();
   }
-}
-let yaw=-.28, tilt=.37, roll=-.42, paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let drag=null, visible=true;
-const palette=Array.from({length:40},(_,i)=>"rgba("+Math.round(6+i*.8)+","+Math.round(30+i*1.5)+","+Math.round(171+i*2.1)+","+(.18+i*.018)+")");
-function paint(){
-  const w=canvas.width,h=canvas.height,scale=Math.min(w/7.55,h/7.65);
-  const a=cos(yaw),s=sin(yaw),b=cos(tilt),d=sin(tilt),r=cos(roll),f=sin(roll);
-  ctx.clearRect(0,0,w,h);
-  for(let i=0;i<points.length;i+=3){
-    const x=a*points[i]+s*points[i+2], z=a*points[i+2]-s*points[i];
-    const y=b*points[i+1]-d*z, depth=d*points[i+1]+b*z;
-    const size=scale*(.024+depth*.0036);
-    ctx.fillStyle=palette[Math.max(0,Math.min(39,Math.round(21+depth*6)))];
-    ctx.fillRect(w/2+(r*x-f*y)*scale,h*.49+(r*y+f*x)*scale,size,size);
+  const rows=127,cols=Math.ceil(w/4.5);
+  ctx.globalCompositeOperation="lighter";
+  ctx.fillStyle=ctx.strokeStyle=sweep;
+  const height=(x,z)=>{
+    const u=small?x*.76+.22:x;
+    const first=.365*gauss((u-.72+.19*z+.038*sin(z*9))/.145)*gauss((z-.24)/.36);
+    const second=.256*gauss((u-.97+.23*z)/.162)*gauss((z-.59)/.38);
+    const lower=.173*gauss((u-.32-.38*z)/.13)*gauss((z-.74)/.36);
+    return .48+z*.43-first-second-lower+.035*sin(18*u+z*6)+.019*sin(33*u-z*9)+.032*cos(8*z+u*9);
+  };
+  for(let row=0;row<rows;row++){
+    const z=row/(rows-1), light=.18+.82*(sin(z*PI)**.65);
+    const intensity=light*(.35+.65*(.5+.5*cos(z*25)));
+    ctx.lineWidth=.64;
+    ctx.globalAlpha=.035+intensity*.23;
+    ctx.beginPath();
+    for(let col=0;col<=cols;col++){
+      const x=col/cols;
+      ctx.lineTo(w*x,h*height(x,z));
+    }
+    ctx.stroke();
+    for(let col=0;col<=cols;col++){
+      const x=col/cols,y=height(x,z);
+      const radius=(.3+rand()**4*1.32)*(.55+z*.7)*(small?.75:1);
+      ctx.globalAlpha=light*(.28+rand()*.67);
+      ctx.beginPath();ctx.arc(w*x,h*y,radius,0,2*PI);ctx.fill();
+      if(rand()<.075){
+        ctx.globalAlpha=rand()*.55;
+        ctx.fillRect(x*w,y*h-100*rand()**3,radius,radius);
+      }
+    }
   }
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
 }
-// Rotation can run on the compositor. Reproject points only on drag, keys and resize.
-const spin=canvas.animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:90000,iterations:Infinity});
-function update(){
-  if(paused||!visible||drag||document.hidden) spin.pause();
-  else spin.play();
-  motion.setAttribute("aria-label",paused?"Play animation":"Pause animation");
-  motion.querySelector("path").setAttribute("d",paused?"M6 4 15 10 6 16Z":"M7 5v10M13 5v10");
-
+new ResizeObserver(draw).observe(canvas);
+const motion=$("#motion"), reduce=matchMedia("(prefers-reduced-motion: reduce)");
+const drift=canvas.animate([{transform:"scale(1.04) translate(1%,1%)"},{transform:"scale(1.115) translate(-2%, -3%)"}],{duration:12000,easing:"ease-in-out",direction:"alternate",iterations:Infinity});
+let stopped=reduce.matches;
+function setMotion(){
+  if(stopped||document.hidden)drift.pause();
+  else drift.play();
+  motion.setAttribute("aria-label",stopped?"Play animation":"Pause animation");
+  motion.querySelector("path").setAttribute("d",stopped?"M6 4 15 10 6 16Z":"M7 5v10M13 5v10");
 }
-new ResizeObserver(()=>{
-  const ratio=Math.min(devicePixelRatio,2);
-  canvas.width=Math.round(canvas.clientWidth*ratio);
-  canvas.height=Math.round(canvas.clientHeight*ratio);
-  paint();
-}).observe(canvas);
-new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;update()}).observe(canvas);
-document.addEventListener("visibilitychange",update);
-motion.onclick=()=>{paused=!paused;update()};
-canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId);update()};
-canvas.onpointermove=e=>{
-  if(!drag)return;
-  yaw+=(e.clientX-drag.clientX)*.009;
-  tilt+=(e.clientY-drag.clientY)*.009;
-  drag=e; paint();
-};
-canvas.onlostpointercapture=()=>{drag=null;update()};
-canvas.onkeydown=e=>{
-  if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return;
-  e.preventDefault();
-  yaw+=.16*((e.key==="ArrowRight")-(e.key==="ArrowLeft"));
-  tilt+=.16*((e.key==="ArrowDown")-(e.key==="ArrowUp"));
-  paint();
-};
-paint();update();
+motion.onclick=()=>{stopped=!stopped;setMotion()};
+reduce.onchange=()=>{stopped=reduce.matches;setMotion()};
+document.addEventListener("visibilitychange",setMotion);
+setMotion();

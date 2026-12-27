@@ -20,3 +20,12 @@ No package install, API key, backend or build is required. The voice and collect
 - Replace the public PDF or photo with the same filename to update the corresponding asset.
 - For a manual Netlify release, upload the contents of `site/` with index.html at the archive root. The configuration also specifies the publish directory for a future Git connection.
 - Check navigation, mobile layout, dialog keyboard controls, reduced motion and the PDF before publishing.
+
+## Public examples and tests
+
+The two case studies use independent JavaScript examples. The date parser handles a small English vocabulary, interprets weekdays as the next occurrence, and requests clarification when a phrase is unsupported. The overdue-account example uses UTC dates and illustrative boundaries.
+
+- [Example functions](site/examples.js)
+- [Boundary and calendar tests](tests/examples.test.cjs)
+
+Run `node --test tests/examples.test.cjs` with Node.js 20 or newer. The suite covers the portfolio examples only.

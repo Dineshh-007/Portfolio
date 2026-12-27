@@ -11,10 +11,20 @@
 <meta property="og:url" content="https://dineshe-portfolio.netlify.app/">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://dineshe-portfolio.netlify.app/">
+<meta name="theme-color" content="#090d16">
+<script defer src="examples.js"></script>
 <script defer src="main.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="git" viewBox="0 0 24 24"><path d="M9 21v-3.4c-4 1.2-4-1.7-5.5-2.1M15 21v-3.3c0-1-.2-1.7-.8-2.2 3-.3 6.2-1.4 6.2-6.3 0-1.4-.5-2.5-1.4-3.4.1-.4.6-1.8-.2-3.5-1.2-.4-3.6 1-4.1 1.3a13 13 0 0 0-5.4 0C8.8 3.3 6.4 1.9 5.2 2.3c-.8 1.7-.3 3.1-.2 3.5a4.7 4.7 0 0 0-1.4 3.4c0 4.9 3.2 6 6.2 6.3-.6.5-.8 1.2-.8 2.2"/></symbol>
+<symbol id="linked" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><path d="M7 10v7M7 6.8V7M11 10v7m0-4a3 3 0 0 1 6 0v4"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="brief" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4q0-1 1-1h6q1 0 1 1v3m-14 5q10 4 20 0M12 13v3"/></symbol>
+<symbol id="school" viewBox="0 0 24 24"><path d="m1 9 11-5 11 5-11 5zM5 11v6q7 5 14 0v-6m3-1v7"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m8 15-2 7 6-3 6 3-2-7"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></symbol>
 <symbol id="file" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M4 16v5h16v-5"/></symbol>
@@ -22,62 +32,76 @@
 <symbol id="add" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
+<div class="mast">
 <header class="wrap">
 <a href="#top" class="brand"><img src="dinesh.jpg" width="39" height="39" alt="">Dinesh E.</a>
-<nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Main" id="nav"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <a class="resume" href="Dinesh-E-Resume.pdf" download>Résumé <svg><use href="#file"/></svg></a>
-</header>
-<main id="main" class="wrap">
+<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+</header></div>
+<main id="main">
 <section class="hero" aria-labelledby="name">
+<div class="landscape"><canvas id="terrain" aria-hidden="true"></canvas></div>
+<div class="wrap lead">
 <div class="intro">
 <span class="status"><i></i>Open to internships</span>
 <h1 id="name">Dinesh E<span>.</span></h1>
 <h2>AI/ML &amp; Software Engineer</h2>
-<p>I build voice AI that turns customer calls into structured data and full-stack software for teams managing loan collections.</p>
-<div class="actions"><a href="#work" class="primary">View work <svg><use href="#down"/></svg></a><a href="#contact" class="secondary">Get in touch <svg><use href="#arrow"/></svg></a></div>
+<p>At <strong>Samunnati</strong>, I build voice AI that turns calls into structured data and software that helps teams manage loan collections.</p>
+<div class="actions"><a href="#work" class="primary">View my work <svg><use href="#down"/></svg></a><a href="#contact" class="secondary"><svg><use href="#mail"/></svg>Get in touch</a><div class="social"><a aria-label="GitHub profile" href="https://github.com/Dineshh-007"><svg><use href="#git"/></svg></a><a aria-label="LinkedIn profile" href="https://www.linkedin.com/in/dineshe007/"><svg><use href="#linked"/></svg></a></div></div>
 </div>
-<figure aria-label="Interactive blue point cloud sculpture">
-<canvas id="knot" width="660" height="540" tabindex="0" aria-label="Rotate sculpture by dragging or using the arrow keys"></canvas>
-<figcaption><span>Drag to rotate</span><button aria-label="Pause animation" id="motion"><svg viewBox="0 0 20 20"><path d="M7 5v10M13 5v10"/></svg></button></figcaption>
-</figure>
-</section>
+<button aria-label="Pause animation" id="motion"><svg viewBox="0 0 20 20"><path d="M7 5v10M13 5v10"/></svg></button>
+</div></section>
+<div class="wrap">
+<div class="credentials">
+<div><svg><use href="#brief"/></svg><div>AI/ML Intern<small>Samunnati</small></div></div>
+<div><svg><use href="#school"/></svg><div>Integrated M.Tech<small>VIT Vellore · 2029</small></div></div>
+<div><svg><use href="#award"/></svg><div>9.27 / 10<small>Current CGPA</small></div></div>
+<div><svg><use href="#code"/></svg><div>200+ problems<small>Data structures &amp; algorithms</small></div></div>
+</div>
 <section class="section" id="work">
-<div class="sectionTitle"><h2>Selected work<span>.</span></h2><a class="subtle" href="https://github.com/Dineshh-007">GitHub <svg><use href="#arrow"/></svg></a></div>
+<div class="sectionTitle"><h2>Selected work<span>.</span></h2><a class="subtle" href="https://github.com/Dineshh-007">View GitHub <svg><use href="#arrow"/></svg></a></div>
 <div class="projects">
-<article><div class="cover voice" aria-hidden="true"><div class="label">AI / ML</div>
+<article><div class="cover voice" aria-hidden="true"><div class="label">Voice AI &nbsp; / &nbsp; Sample call</div>
 <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" class="signal"><defs><linearGradient id="glow"><stop stop-color="#4a66ff"/><stop offset=".5" stop-color="#b5faff"/><stop offset="1" stop-color="#7c56ff"/></linearGradient></defs><g id="sound"></g></svg>
-<div class="caption"><b>“</b> I can pay on Friday.<b>”</b></div></div>
+<div class="caption">“I can pay on <strong>Friday.</strong>”</div></div>
 <div class="meta">Samunnati &nbsp; / &nbsp; AI/ML intern</div>
 <h3><button data-open="voice">Customer Voice AI <svg><use href="#arrow"/></svg></button></h3>
 <p>I connected speech services and built checks for the names, dates and amounts extracted from calls.</p>
-<div class="tags"><span>Python</span><span>Entity extraction</span><span>Speech APIs</span></div></article>
-<article><div class="cover cms" aria-hidden="true"><div class="label">Software engineering</div>
+<div class="tags"><span>Python</span><span>Entity extraction</span><span>Speech APIs</span></div><div class="read">Explore case study <svg><use href="#arrow"/></svg></div></article>
+<article><div class="cover cms" aria-hidden="true"><div class="label">Full stack &nbsp; / &nbsp; Sample dashboard</div>
 <div class="panel"><aside><strong>◩</strong><em></em><em></em><em></em><em></em></aside><div class="dash"><div class="dashhead">Collections <b>•••</b></div><div class="metrics"><div>Open cases<strong>128</strong></div><div>In review<strong>32</strong></div><div>Resolved<strong>96</strong></div></div><div class="chart">Days past due<div class="bars"></div></div></div></div></div>
 <div class="meta">Samunnati &nbsp; / &nbsp; Team project</div>
 <h3><button data-open="cms">Collections Management System <svg><use href="#arrow"/></svg></button></h3>
 <p>I built backend, database and UI features for customer search, role-based access and overdue accounts.</p>
-<div class="tags"><span>Next.js</span><span>TypeScript</span><span>SQLite</span></div></article>
+<div class="tags"><span>Next.js</span><span>TypeScript</span><span>SQLite</span></div><div class="read">Explore case study <svg><use href="#arrow"/></svg></div></article>
 </div>
 <dialog id="voice" aria-labelledby="voiceTitle">
 <button class="close" aria-label="Close"><svg><use href="#add"/></svg></button>
 <div class="meta">Samunnati · AI/ML internship</div><h2 id="voiceTitle">Customer Voice AI</h2>
 <p>A caller might say “Friday” or “the day after tomorrow.” A downstream service needs a date it can store, or a reason to ask again.</p>
-<h3>My contribution</h3><p>I integrated speech-to-text and text-to-speech services, worked on intent and entity extraction, and implemented validation and normalization before passing values through backend APIs.</p>
-<div class="example"><div class="meta">Illustration · Fictional call on Mon, 7 Dec 2026</div>
-<label for="phrase">Choose a caller’s response</label>
-<select id="phrase"><option>“I can pay on Friday.”</option><option>“I’ll pay the day after tomorrow.”</option><option>“Maybe sometime soon.”</option></select>
-<output id="parsed" for="phrase">Payment date · 11 Dec 2026</output></div>
-<p class="note">This example uses preset responses to illustrate date handling. It does not process real calls.</p>
+<h3>My contribution</h3><p>I integrated speech services, worked on intent and entity extraction, and wrote checks to normalize extracted values before sending them to backend APIs.</p>
+<div class="example"><div class="meta">Interactive example · Date extraction</div>
+<label for="call">Call date</label><input type="date" id="call" value="2026-12-07" min="1900-01-01" max="2099-12-31">
+<label for="phrase">Caller’s words</label>
+<input id="phrase" value="I can pay on Friday." maxlength="120" autocomplete="off">
+<div class="choices"><button>Tomorrow</button><button>Friday</button><button>Maybe soon</button></div>
+<output id="parsed" for="phrase call" aria-live="polite"></output></div>
+<p class="note">Try a weekday, “tomorrow” or “the day after tomorrow”. A weekday means its next occurrence. This small rule-based example runs in your browser and sends no data.</p>
+<div class="sources"><a href="https://github.com/Dineshh-007/Portfolio/blob/main/site/examples.js">Demo source ↗</a><a href="https://github.com/Dineshh-007/Portfolio/blob/main/tests/examples.test.cjs">Test cases ↗</a></div>
 </dialog>
 <dialog id="cms" aria-labelledby="cmsTitle">
 <button class="close" aria-label="Close"><svg><use href="#add"/></svg></button>
 <div class="meta">Samunnati · Five-person team</div><h2 id="cmsTitle">Collections Management System</h2>
 <p>When two screens calculate overdue status separately, an account can land in different queues depending on who opens it.</p>
 <h3>My contribution</h3><p>I worked across the Next.js interface, backend and SQLite database. I connected customer search to account details, centralized the days-past-due calculation and added access checks to navigation and individual pages. Our team tested workflows using simulated transactions.</p>
-<div class="example"><div class="meta">Illustration · Synthetic account</div><label for="days">Days past due</label>
-<input id="days" type="range" min="0" max="120" value="30">
-<output id="bucket" for="days">30 days · 1–30 day group</output></div>
-<p class="note">Move from 30 to 31 to see a boundary change. These example groups are fictional.</p>
+<div class="example"><div class="meta">Interactive example · Overdue accounts</div>
+<div class="dates"><div><label for="due">Due date</label><input type="date" id="due" value="2026-11-01"></div>
+<div><label for="asof">Review date</label><input type="date" id="asof" value="2026-12-01"></div></div>
+<div class="choices"><button data-day="30">30 days</button><button data-day="31">31 days</button><button data-day="91">91 days</button></div>
+<output id="bucket" for="due asof" aria-live="polite"></output></div>
+<p class="note">Compare day 30 with day 31. Both the account view and the queue use the same calculation. The example uses fictional dates and grouping rules.</p>
+<div class="sources"><a href="https://github.com/Dineshh-007/Portfolio/blob/main/site/examples.js">Demo source ↗</a><a href="https://github.com/Dineshh-007/Portfolio/blob/main/tests/examples.test.cjs">Test cases ↗</a></div>
 </dialog>
 <h3 class="more">More projects</h3>
 <details><summary>MIWO <small>Desktop voice assistant</small><svg><use href="#add"/></svg></summary><p>I adapted an open-source voice assistant to handle spoken commands. I connected Google Calendar for scheduling and added desktop actions for opening apps and editing files.</p><div class="tags"><span>TypeScript</span><span>React</span><span>WebSockets</span></div></details>
@@ -86,12 +110,25 @@
 <details><summary>Smart PDF Q/A <small>Document retrieval</small><svg><use href="#add"/></svg></summary><p>I built a question-answering tool that splits PDFs into passages and uses embeddings to retrieve relevant text before generating an answer.</p><div class="tags"><span>LangChain</span><span>FastAPI</span><span>React</span></div></details>
 <details><summary>Career-Dine AI <small>Career planning</small><svg><use href="#add"/></svg></summary><p>I built a tool that compares a candidate’s profile with job requirements and turns missing skills into a learning plan.</p></details>
 </section>
+<section id="experience" class="section">
+<h2>Experience<span>.</span></h2>
+<div class="timeline">
+<div class="time">Aug 2026 – Present</div>
+<div><h3>AI/ML Intern <span>· Samunnati</span></h3>
+<p>I work on customer calls from speech input to spoken replies. My part includes connecting speech services, extracting intent and checking whether dates and amounts are usable by the next service.</p>
+<a class="subtle" href="#voice" data-open="voice">Try the date demo ↗</a></div></div>
+<div class="timeline">
+<div class="time">Dec 2026</div>
+<div><h3>Software Engineering Project <span>· Samunnati</span></h3>
+<p>On a five-person team, I worked across the backend, database and interface of a collections prototype. I connected customer search to account details and helped make access checks consistent across pages.</p>
+<a class="subtle" href="#cms" data-open="cms">Try the collections demo ↗</a></div></div>
+</section>
 <section id="about" class="section about">
-<div><h2>About me<span>.</span></h2><p>I’m a software engineering student at VIT Vellore and an AI/ML intern at Samunnati. I like working on the details that decide whether software is useful, from handling an ambiguous date in a call to checking who can access an account.</p><a class="subtle" href="Dinesh-E-Resume.pdf">View résumé <svg><use href="#arrow"/></svg></a></div>
-<div class="facts"><div><b>VIT Vellore</b><p>Integrated M.Tech in Software Engineering<br>2024–2029 &nbsp; · &nbsp; CGPA 9.27/10</p></div><div><b>AI &amp; machine learning</b><p>Python, scikit-learn, model evaluation, RAG, speech processing</p></div><div><b>Software engineering</b><p>React, Next.js, Node.js, REST APIs, PostgreSQL, Docker</p></div></div>
+<div><img class="portrait" width="92" height="92" src="dinesh.jpg" alt="Dinesh E."><h2>About me<span>.</span></h2><p>I’m based in Vellore, India, studying software engineering at VIT. I like problems where the right response might be a question. If a caller says “maybe next week,” what should the system record, and when should it ask again?</p><a class="subtle" href="Dinesh-E-Resume.pdf">View résumé <svg><use href="#arrow"/></svg></a></div>
+<div class="facts"><div><b>VIT Vellore</b><p>Integrated M.Tech in Software Engineering<br>2024–2029 &nbsp; · &nbsp; CGPA 9.27/10</p></div><div><b>AI &amp; machine learning</b><p>Python, scikit-learn, model evaluation, RAG, speech processing</p></div><div><b>Software engineering</b><p>React, Next.js, Node.js, REST APIs, PostgreSQL, Docker</p></div><div><b>Machine Learning Specialization</b><p>DeepLearning.AI and Stanford Online · Coursera</p></div></div>
 </section>
 <section id="contact" class="section"><h2>Let’s talk<span>.</span></h2><p>I’m looking for AI/ML and software engineering internships.</p><div class="links"><a href="mailto:dineshedine007@gmail.com">dineshedine007@gmail.com</a><button aria-label="Copy email address" id="copy"><svg><use href="#copyIcon"/></svg></button><span role="status" id="copied"></span></div>
 </section>
-</main>
+</div></main>
 <footer class="wrap"><small>© 2026 Dinesh E.</small><a href="https://www.linkedin.com/in/dineshe007/">LinkedIn ↗</a><a href="https://github.com/Dineshh-007">GitHub ↗</a><a href="#top" aria-label="Back to top">↑</a></footer>
 </body></html>
